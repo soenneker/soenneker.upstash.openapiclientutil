@@ -18,9 +18,10 @@ public sealed class UpstashOpenApiClientUtil : IUpstashOpenApiClientUtil
 
     public UpstashOpenApiClientUtil(IUpstashOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<UpstashOpenApiClient>(async token =>
+        _client = new AsyncSingleton<UpstashOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IUpstashOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             // Authentication is configured once on the shared HTTP client.
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
