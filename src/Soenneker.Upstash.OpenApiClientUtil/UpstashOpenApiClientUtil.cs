@@ -14,6 +14,7 @@ namespace Soenneker.Upstash.OpenApiClientUtil;
 
 public sealed class UpstashOpenApiClientUtil : IUpstashOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<UpstashOpenApiClient> _client;
 
     public UpstashOpenApiClientUtil(IUpstashOpenApiHttpClient httpClientUtil)
@@ -24,7 +25,7 @@ public sealed class UpstashOpenApiClientUtil : IUpstashOpenApiClientUtil
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             // Authentication is configured once on the shared HTTP client.
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.AbsoluteUri.TrimEnd('/')
             };
